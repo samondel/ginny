@@ -1,0 +1,11 @@
+{
+  "domain": "ginny",
+  "name": "Ginny Generator",
+  "version": "1.0.0",
+  "codeowners": ["samondel"],
+  "documentation": "https://approximately.ca",
+  "issue_tracker": "https://github.com/samondel/ginny/issues",
+  "config_flow": true,
+  "iot_class": "local_push",
+  "requirements": []
+}
