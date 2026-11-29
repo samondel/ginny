@@ -33,7 +33,7 @@ class GinnyRunningSensor(BinarySensorEntity):
     _attr_should_poll = True
     _attr_poll_interval = timedelta(seconds=15)
     _attr_icon = "mdi:generator"
-    _attr_native_value = None
+    _attr_is_on = None
 
     def __init__(self, api: GinnyApi, title: str) -> None:
         super().__init__()
@@ -50,4 +50,4 @@ class GinnyRunningSensor(BinarySensorEntity):
         running = await self._api.get_status()
         self._attr_available = running is not None
         if running is not None:
-            self._attr_native_value = running
+            self._attr_is_on = running
