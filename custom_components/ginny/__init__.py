@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import logging
 
-from homeassistant.config_entries import ConfigEntry, ConfigEntryAuthError
+from homeassistant.config_entries import ConfigEntry, ConfigEntryAuthFailed
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
@@ -31,7 +31,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     # Sanity check: make sure we can actually reach the Pi before registering
     status = await api.get_status()
     if status is None:
-        raise ConfigEntryAuthError(
+        raise ConfigEntryAuthFailed(
             f"Could not reach Ginny generator at "
             f"{entry.data[CONF_HOST]}:{entry.data[CONF_PORT]}"
         )

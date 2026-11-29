@@ -1,7 +1,7 @@
 {
   "domain": "ginny",
   "name": "Ginny Generator",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "codeowners": [
     "samondel"
   ],
