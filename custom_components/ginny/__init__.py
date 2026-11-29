@@ -19,21 +19,20 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .const import DOMAIN
-from .ginny import CONF_HOST, CONF_PORT, GinnyApi
+from .ginny import CONF_URL, GinnyApi
 
 _LOGGER = logging.getLogger(__name__)
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     session = async_get_clientsession(hass)
-    api = GinnyApi(session, entry.data[CONF_HOST], entry.data[CONF_PORT])
+    api = GinnyApi(session, entry.data[CONF_URL])
 
-    # Sanity check: make sure we can actually reach the Pi before registering
+    # Sanity check: make sure we can actually reach the server before registering
     status = await api.get_status()
     if status is None:
         raise ConfigEntryAuthFailed(
-            f"Could not reach Ginny generator at "
-            f"{entry.data[CONF_HOST]}:{entry.data[CONF_PORT]}"
+            f"Could not reach Ginny generator at {entry.data[CONF_URL]}"
         )
 
     hass.data.setdefault(DOMAIN, {})[entry.entry_id] = api
