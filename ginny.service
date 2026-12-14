@@ -1,0 +1,21 @@
+[Unit]
+Description=Ginny Control
+After=network.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/root/relays
+ExecStart=/usr/bin/python3 server.py
+Restart=on-failure
+RestartSec=5
+StandardOutput=journal
+StandardError=journal
+
+# Security hardening
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=
+
+[Install]
+WantedBy=multi-user.target
