@@ -31,7 +31,7 @@ class GinnyRunningSensor(BinarySensorEntity):
 
     _attr_device_class = BinarySensorDeviceClass.RUNNING
     _attr_should_poll = True
-    _attr_poll_interval = timedelta(seconds=15)
+    _attr_poll_interval = timedelta(seconds=10)
     _attr_icon = "mdi:generator"
     _attr_is_on = None
 
