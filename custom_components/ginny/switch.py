@@ -33,7 +33,7 @@ class GinnySwitch(SwitchEntity):
     """Turns Ginny on or off by toggling the generator relay."""
 
     _attr_should_poll = True  # resync periodically in case the Pi flips on its own
-    _attr_poll_interval = timedelta(minutes=1)
+    _attr_poll_interval = timedelta(seconds=10)
 
     def __init__(self, api: GinnyApi, title: str) -> None:
         super().__init__()
