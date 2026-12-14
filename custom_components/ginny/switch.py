@@ -34,7 +34,6 @@ class GinnySwitch(SwitchEntity):
 
     _attr_should_poll = True  # resync periodically in case the Pi flips on its own
     _attr_poll_interval = timedelta(minutes=1)
-    _attr_icon = "mdi:power-switch"
 
     def __init__(self, api: GinnyApi, title: str) -> None:
         super().__init__()
