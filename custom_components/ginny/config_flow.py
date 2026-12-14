@@ -13,7 +13,7 @@ from homeassistant.data_entry_flow import FlowResult
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .const import DOMAIN, NAME
-from .ginny import CONF_URL, DEFAULT_URL, STATUS_RE, normalize_base_url
+from .ginny import CONF_URL, DEFAULT_URL, GENERATOR_RE, RELAY_RE, normalize_base_url
 
 
 async def async_validate_input(hass, url: str) -> dict:
@@ -32,7 +32,7 @@ async def async_validate_input(hass, url: str) -> dict:
     except (aiohttp.ClientError, ValueError, OSError) as err:
         raise config_entries.ConfigEntryError(f"Cannot reach {base} — {err}")
 
-    if not STATUS_RE.search(html):
+    if not GENERATOR_RE.search(html) or not RELAY_RE.search(html):
         raise config_entries.ConfigEntryError(
             "Reached the server but didn't find a Ginny status page. "
             "Is this the generator control URL?"

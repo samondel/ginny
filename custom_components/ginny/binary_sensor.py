@@ -47,7 +47,8 @@ class GinnyRunningSensor(BinarySensorEntity):
 
     async def async_update(self) -> None:
         """Poll the generator status endpoint."""
-        running = await self._api.get_status()
+        status = await self._api.get_status()
+        running = status["generator"]
         self._attr_available = running is not None
         if running is not None:
             self._attr_is_on = running

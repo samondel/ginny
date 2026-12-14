@@ -23,9 +23,11 @@ _LOGGER = logging.getLogger(__name__)
 CONF_URL = "url"
 DEFAULT_URL = "https://ginny.approximately.ca"
 
-# The Bottle template renders exactly:  <div id='status'>Running</div>
-# or                                    <div id='status'>Stopped</div>
-STATUS_RE = re.compile(r"id='status'>(Running|Stopped)<")
+# Parse both generator and relay status from the styled HTML page.
+# Generator: <span class='status-dot dot-green'></span></td>\n<td>Generator Running</td>
+# Relay:     <span class='status-dot dot-red'></span></td>\n<td>Relay Off</td>
+GENERATOR_RE = re.compile(r"Generator (Running|Stopped)", re.IGNORECASE)
+RELAY_RE = re.compile(r"Relay (On|Off)", re.IGNORECASE)
 
 
 def normalize_base_url(url: str) -> str:
@@ -47,25 +49,34 @@ class GinnyApi:
     def base_url(self) -> str:
         return self._base
 
-    async def get_status(self) -> bool | None:
-        """Return True if running, False if stopped, None on read failure."""
+    async def get_status(self) -> dict[str, bool | None]:
+        """Return dict with 'generator' and 'relay' states.
+        
+        Each is True (on/running), False (off/stopped), or None (unknown).
+        """
         try:
             async with self._session.get(
                 self._base, timeout=aiohttp.ClientTimeout(total=8)
             ) as resp:
                 if resp.status != 200:
                     _LOGGER.warning("Ginny status endpoint returned %s", resp.status)
-                    return None
+                    return {"generator": None, "relay": None}
                 html = await resp.text()
         except aiohttp.ClientError as err:
             _LOGGER.warning("Could not reach Ginny at %s: %s", self._base, err)
-            return None
+            return {"generator": None, "relay": None}
 
-        match = STATUS_RE.search(html)
-        if not match:
+        generator_match = GENERATOR_RE.search(html)
+        relay_match = RELAY_RE.search(html)
+
+        if not generator_match or not relay_match:
             _LOGGER.warning("Ginny status not found in page (server changed?)")
-            return None
-        return match.group(1) == "Running"
+            return {"generator": None, "relay": None}
+
+        return {
+            "generator": generator_match.group(1).lower() == "running",
+            "relay": relay_match.group(1).lower() == "on",
+        }
 
     async def toggle(self) -> bool:
         """Flip the relay. Returns True on success."""

@@ -56,8 +56,8 @@ class GinnySwitch(SwitchEntity):
     async def _sync_from_pi(self) -> None:
         """Read the real state from the Pi and adopt it locally."""
         status = await self._api.get_status()
-        if status is not None:
-            self._state = status
+        if status["relay"] is not None:
+            self._state = status["relay"]
             self._attr_available = True
         else:
             self._attr_available = False

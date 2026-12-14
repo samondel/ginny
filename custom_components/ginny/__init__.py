@@ -30,7 +30,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     # Sanity check: make sure we can actually reach the server before registering
     status = await api.get_status()
-    if status is None:
+    if status["generator"] is None and status["relay"] is None:
         raise ConfigEntryAuthFailed(
             f"Could not reach Ginny generator at {entry.data[CONF_URL]}"
         )
